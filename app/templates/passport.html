@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ item.model }} - сервисный паспорт{% endblock %}
 {% block content %}
-<p class="muted">Сервисный паспорт № {{ "%04d"|format(item.id) }}</p>
+<p class="muted">{{ brigade.name }} · сервисный паспорт № {{ "%04d"|format(item.id) }}</p>
 <h1>{{ item.model }}</h1>
 
 <div class="card">
@@ -12,5 +12,11 @@
     <div><dt>Обслуживание</dt><dd>раз в {{ item.interval_months }} мес.</dd></div>
     <div><dt>Следующее</dt><dd>{{ due }}</dd></div>
   </dl>
+</div>
+<h2>Ваш мастер</h2>
+<div class="card">
+  <p><b>{{ brigade.master }}</b>, {{ brigade.name }}</p>
+  <p>{{ brigade.phone }}</p>
+  {% if brigade.telegram %}<p>Telegram: @{{ brigade.telegram }}</p>{% endif %}
 </div>
 {% endblock %}

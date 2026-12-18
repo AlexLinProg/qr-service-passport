@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Сервисный паспорт{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>:root { --accent: {{ brigade.color or '#1f6feb' }}; }</style>
 </head>
 <body>
   <main class="wrap">
