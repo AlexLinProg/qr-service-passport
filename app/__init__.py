@@ -2,7 +2,7 @@ import os
 
 from flask import Flask
 
-from . import db
+from . import db, passport
 
 
 def create_app(test_config=None):
@@ -15,6 +15,7 @@ def create_app(test_config=None):
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
+    app.register_blueprint(passport.bp)
 
     @app.get("/")
     def index():
