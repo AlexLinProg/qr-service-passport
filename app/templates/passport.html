@@ -1,14 +1,15 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>Сервисный паспорт</title>
-</head>
-<body>
-  <h1>{{ item.model }}</h1>
-  <p>Тип: {{ item.kind }}</p>
-  {% if item.serial %}<p>Серийный номер: {{ item.serial }}</p>{% endif %}
-  <p>Установлен: {{ item.installed_on }}</p>
-  <p>Обслуживание раз в {{ item.interval_months }} мес.</p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}{{ item.model }} - сервисный паспорт{% endblock %}
+{% block content %}
+<p class="muted">Сервисный паспорт № {{ "%04d"|format(item.id) }}</p>
+<h1>{{ item.model }}</h1>
+
+<div class="card">
+  <dl class="rows">
+    <div><dt>Тип</dt><dd>{{ item.kind }}</dd></div>
+    {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
+    <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
+    <div><dt>Обслуживание</dt><dd>раз в {{ item.interval_months }} мес.</dd></div>
+  </dl>
+</div>
+{% endblock %}
