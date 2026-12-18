@@ -3,16 +3,34 @@
 {% block content %}
 <p class="muted">{{ brigade.name }} · сервисный паспорт № {{ "%04d"|format(item.id) }}</p>
 <h1>{{ item.model }}</h1>
+<p class="muted">{{ kind.title }}</p>
 
 <div class="card">
   <dl class="rows">
-    <div><dt>Тип</dt><dd>{{ item.kind }}</dd></div>
     {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
     <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
     <div><dt>Обслуживание</dt><dd>раз в {{ item.interval_months }} мес.</dd></div>
     <div><dt>Следующее</dt><dd>{{ due }}</dd></div>
   </dl>
 </div>
+{% if kind.care %}
+<h2>Как ухаживать</h2>
+<div class="card">
+  <ol class="steps">
+    {% for step in kind.care %}<li>{{ step }}</li>{% endfor %}
+  </ol>
+</div>
+{% endif %}
+
+{% if kind.call_master %}
+<h2>Когда звать мастера</h2>
+<div class="card">
+  <ul class="steps">
+    {% for step in kind.call_master %}<li>{{ step }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <h2>Ваш мастер</h2>
 <div class="card">
   <p><b>{{ brigade.master }}</b>, {{ brigade.name }}</p>
