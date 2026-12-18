@@ -10,6 +10,7 @@
     {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
     <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
     <div><dt>Обслуживание</dt><dd>раз в {{ item.interval_months }} мес.</dd></div>
+    <div><dt>Следующее</dt><dd>{{ due }}</dd></div>
   </dl>
 </div>
 {% endblock %}
