@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Паспорт не найден{% endblock %}
+{% block content %}
+<h1>Паспорт не найден</h1>
+<div class="card">
+  <p>Возможно, наклейка повреждена или установку удалили из базы.</p>
+  <p>Позвоните мастеру, он подскажет по номеру на наклейке.</p>
+  <div class="buttons">
+    <a class="btn" href="tel:{{ brigade.phone|tel }}">Позвонить {{ brigade.name }}</a>
+  </div>
+</div>
+{% endblock %}

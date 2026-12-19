@@ -1,7 +1,7 @@
 import os
 import re
 
-from flask import Flask
+from flask import Flask, render_template
 
 from . import db, passport
 from .brigade import load_brigade
@@ -32,6 +32,10 @@ def create_app(test_config=None):
 
     @app.get("/")
     def index():
-        return "Сервисный паспорт работает"
+        return render_template("index.html")
+
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template("not_found.html"), 404
 
     return app
