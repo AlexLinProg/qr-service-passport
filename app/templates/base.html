@@ -8,7 +8,16 @@
   <style>:root { --accent: {{ brigade.color or '#1f6feb' }}; }</style>
 </head>
 <body>
+  {% if session.master %}
+  <nav class="topbar">
+    <a href="{{ url_for('master.index') }}">Установки</a>
+    <form method="post" action="{{ url_for('master.logout') }}"><button class="link">Выйти</button></form>
+  </nav>
+  {% endif %}
   <main class="wrap">
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<p class="flash">{{ m }}</p>{% endfor %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 </body>

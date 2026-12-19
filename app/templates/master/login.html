@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вход для мастера{% endblock %}
+{% block content %}
+<h1>Вход для мастера</h1>
+<div class="card">
+  {% if not configured %}
+    <p>Пароль не задан. Впишите MASTER_PASSWORD в .env и перезапустите.</p>
+  {% else %}
+    <form method="post" class="form">
+      <label>Пароль
+        <input type="password" name="password" autofocus required>
+      </label>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

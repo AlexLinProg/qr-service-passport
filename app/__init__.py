@@ -3,7 +3,7 @@ import re
 
 from flask import Flask, render_template
 
-from . import db, passport
+from . import db, master, passport
 from .brigade import load_brigade
 
 
@@ -12,6 +12,8 @@ def create_app(test_config=None):
     app.config.from_mapping(
         DATABASE=os.path.join(app.instance_path, "passport.db"),
         BRIGADE_CONFIG=os.environ.get("BRIGADE_CONFIG"),
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
+        MASTER_PASSWORD=os.environ.get("MASTER_PASSWORD", ""),
     )
     if test_config:
         app.config.update(test_config)
@@ -29,6 +31,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
     app.register_blueprint(passport.bp)
+    app.register_blueprint(master.bp)
 
     @app.get("/")
     def index():
