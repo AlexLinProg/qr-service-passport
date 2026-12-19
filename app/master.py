@@ -4,6 +4,7 @@ import hmac
 from flask import (Blueprint, current_app, flash, redirect, render_template,
                    request, session, url_for)
 
+from .dates import next_service
 from .db import get_db
 
 bp = Blueprint("master", __name__, url_prefix="/master")
@@ -44,5 +45,13 @@ def logout():
 @bp.get("/")
 @login_required
 def index():
-    count = get_db().execute("SELECT COUNT(*) FROM installations").fetchone()[0]
-    return render_template("master/index.html", count=count)
+    kinds = current_app.config["BRIGADE"].get("kinds", {})
+    rows = get_db().execute("SELECT * FROM installations").fetchall()
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["due"] = next_service(row["installed_on"], row["interval_months"])
+        item["kind_title"] = kinds.get(row["kind"], {}).get("title", row["kind"])
+        items.append(item)
+    items.sort(key=lambda i: i["due"])
+    return render_template("master/index.html", items=items)
