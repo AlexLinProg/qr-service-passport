@@ -1,5 +1,7 @@
 import functools
 import hmac
+import secrets
+from datetime import date
 
 from flask import (Blueprint, current_app, flash, redirect, render_template,
                    request, session, url_for)
@@ -67,3 +69,30 @@ def index():
         items = [i for i in items if i["status"] != "ok"]
     return render_template("master/index.html", items=items, counts=counts,
                            show=show, soon_days=soon_days)
+
+
+FIELDS = ("kind", "model", "serial", "installed_on", "interval_months",
+          "client_name", "client_phone", "address", "note")
+
+
+@bp.route("/new", methods=["GET", "POST"])
+@login_required
+def new():
+    kinds = current_app.config["BRIGADE"].get("kinds", {})
+    if request.method == "POST":
+        data = {f: request.form.get(f, "").strip() for f in FIELDS}
+        if not data["interval_months"]:
+            data["interval_months"] = kinds.get(data["kind"], {}).get("interval_months", 12)
+        db = get_db()
+        db.execute(
+            "INSERT INTO installations (token, kind, model, serial, installed_on, interval_months,"
+            " client_name, client_phone, address, note)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (secrets.token_urlsafe(9), *(data[f] for f in FIELDS)),
+        )
+        db.commit()
+        flash("Установка добавлена")
+        return redirect(url_for("master.index", show="all"))
+    item = {f: "" for f in FIELDS}
+    item["installed_on"] = date.today().isoformat()
+    return render_template("master/form.html", item=item, kinds=kinds, title="Новая установка")

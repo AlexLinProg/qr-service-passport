@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card form">
+  <label>Что поставили
+    <select name="kind">
+      {% for key, kind in kinds.items() %}
+        <option value="{{ key }}" {{ 'selected' if item.kind == key }}>{{ kind.title }} (раз в {{ kind.interval_months }} мес.)</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Модель
+    <input name="model" value="{{ item.model }}" required placeholder="например, Ballu BSD-09HN1">
+  </label>
+  <label>Серийный номер
+    <input name="serial" value="{{ item.serial }}">
+  </label>
+  <label>Дата установки
+    <input type="date" name="installed_on" value="{{ item.installed_on }}" required>
+  </label>
+  <label>Обслуживание раз в, мес. (пусто - как у типа техники)
+    <input type="number" name="interval_months" min="1" max="60" value="{{ item.interval_months }}">
+  </label>
+
+  <h2>Клиент (видит только мастер)</h2>
+  <label>Имя
+    <input name="client_name" value="{{ item.client_name }}">
+  </label>
+  <label>Телефон
+    <input name="client_phone" value="{{ item.client_phone }}">
+  </label>
+  <label>Адрес
+    <input name="address" value="{{ item.address }}">
+  </label>
+  <label>Заметка
+    <textarea name="note" rows="3">{{ item.note }}</textarea>
+  </label>
+
+  <button class="btn" type="submit">Сохранить</button>
+</form>
+{% endblock %}
