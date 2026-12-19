@@ -34,7 +34,10 @@
 <h2>Ваш мастер</h2>
 <div class="card">
   <p><b>{{ brigade.master }}</b>, {{ brigade.name }}</p>
-  <p>{{ brigade.phone }}</p>
-  {% if brigade.telegram %}<p>Telegram: @{{ brigade.telegram }}</p>{% endif %}
+  <p class="muted">{{ brigade.phone }}</p>
+  <div class="buttons">
+    <a class="btn" href="tel:{{ brigade.phone|tel }}">Позвонить</a>
+    {% if brigade.telegram %}<a class="btn btn-light" href="https://t.me/{{ brigade.telegram }}">Написать в Telegram</a>{% endif %}
+  </div>
 </div>
 {% endblock %}

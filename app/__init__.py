@@ -1,4 +1,5 @@
 import os
+import re
 
 from flask import Flask
 
@@ -21,6 +22,10 @@ def create_app(test_config=None):
     @app.context_processor
     def inject_brigade():
         return {"brigade": app.config["BRIGADE"]}
+
+    @app.template_filter("tel")
+    def tel_filter(phone):
+        return re.sub(r"[\s()\-]", "", phone or "")
 
     db.init_app(app)
     app.register_blueprint(passport.bp)
