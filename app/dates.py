@@ -22,3 +22,13 @@ def parse(value):
 def next_service(installed_on, interval_months, last_service_on=None):
     start = parse(last_service_on) or parse(installed_on)
     return add_months(start, interval_months)
+
+
+def status(due, today=None, soon_days=30):
+    today = today or date.today()
+    left = (due - today).days
+    if left < 0:
+        return "overdue"
+    if left <= soon_days:
+        return "soon"
+    return "ok"

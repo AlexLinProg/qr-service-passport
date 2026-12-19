@@ -5,6 +5,7 @@
   "telegram": "holod_service_demo",
   "city": "Город N",
   "color": "#1f6feb",
+  "soon_days": 30,
   "kinds": {
     "ac": {
       "title": "Кондиционер",

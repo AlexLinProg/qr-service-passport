@@ -2,13 +2,23 @@
 {% block title %}Установки{% endblock %}
 {% block content %}
 <h1>Установки</h1>
-<p class="muted">Сверху те, кому раньше всех на обслуживание.</p>
+
+<div class="stats">
+  <div class="stat overdue"><b>{{ counts.overdue }}</b> просрочено</div>
+  <div class="stat soon"><b>{{ counts.soon }}</b> в ближайшие {{ soon_days }} дн.</div>
+  <div class="stat"><b>{{ counts.all }}</b> всего</div>
+</div>
+
+<div class="tabs">
+  <a href="{{ url_for('master.index', show='due') }}" class="{{ 'active' if show == 'due' }}">Пора обслужить</a>
+  <a href="{{ url_for('master.index', show='all') }}" class="{{ 'active' if show == 'all' }}">Все</a>
+</div>
 
 {% for item in items %}
-<div class="card item">
+<div class="card item status-{{ item.status }}">
   <div class="item-head">
     <b>№ {{ "%04d"|format(item.id) }} · {{ item.model }}</b>
-    <span>{{ item.due }}</span>
+    <span class="due">{{ item.due }}</span>
   </div>
   <div class="muted">
     {{ item.kind_title }}{% if item.address %} · {{ item.address }}{% endif %}
@@ -16,6 +26,6 @@
   </div>
 </div>
 {% else %}
-<div class="card">Пока ни одной установки.</div>
+<div class="card">{{ 'Никому пока не пора, можно выдохнуть' if show == 'due' else 'Пока ни одной установки.' }}</div>
 {% endfor %}
 {% endblock %}

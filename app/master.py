@@ -4,7 +4,7 @@ import hmac
 from flask import (Blueprint, current_app, flash, redirect, render_template,
                    request, session, url_for)
 
-from .dates import next_service
+from .dates import next_service, status
 from .db import get_db
 
 bp = Blueprint("master", __name__, url_prefix="/master")
@@ -45,13 +45,25 @@ def logout():
 @bp.get("/")
 @login_required
 def index():
-    kinds = current_app.config["BRIGADE"].get("kinds", {})
+    brigade = current_app.config["BRIGADE"]
+    kinds = brigade.get("kinds", {})
+    soon_days = brigade.get("soon_days", 30)
+    show = request.args.get("show", "due")
     rows = get_db().execute("SELECT * FROM installations").fetchall()
     items = []
     for row in rows:
         item = dict(row)
         item["due"] = next_service(row["installed_on"], row["interval_months"])
         item["kind_title"] = kinds.get(row["kind"], {}).get("title", row["kind"])
+        item["status"] = status(item["due"], soon_days=soon_days)
         items.append(item)
     items.sort(key=lambda i: i["due"])
-    return render_template("master/index.html", items=items)
+    counts = {
+        "overdue": sum(i["status"] == "overdue" for i in items),
+        "soon": sum(i["status"] == "soon" for i in items),
+        "all": len(items),
+    }
+    if show == "due":
+        items = [i for i in items if i["status"] != "ok"]
+    return render_template("master/index.html", items=items, counts=counts,
+                           show=show, soon_days=soon_days)
