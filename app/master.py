@@ -75,14 +75,41 @@ FIELDS = ("kind", "model", "serial", "installed_on", "interval_months",
           "client_name", "client_phone", "address", "note")
 
 
+def read_form(form, kinds):
+    data = {f: form.get(f, "").strip() for f in FIELDS}
+    errors = []
+    if data["kind"] not in kinds:
+        errors.append("Выберите тип техники")
+    if not data["model"]:
+        errors.append("Модель обязательна")
+    try:
+        installed = date.fromisoformat(data["installed_on"])
+        if installed > date.today():
+            errors.append("Дата установки в будущем")
+    except ValueError:
+        errors.append("Неверная дата установки")
+    if not data["interval_months"]:
+        data["interval_months"] = kinds.get(data["kind"], {}).get("interval_months", 12)
+    try:
+        data["interval_months"] = int(data["interval_months"])
+        if not 1 <= data["interval_months"] <= 60:
+            raise ValueError
+    except ValueError:
+        errors.append("Интервал обслуживания - число месяцев от 1 до 60")
+    return data, errors
+
+
 @bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new():
     kinds = current_app.config["BRIGADE"].get("kinds", {})
     if request.method == "POST":
-        data = {f: request.form.get(f, "").strip() for f in FIELDS}
-        if not data["interval_months"]:
-            data["interval_months"] = kinds.get(data["kind"], {}).get("interval_months", 12)
+        data, errors = read_form(request.form, kinds)
+        if errors:
+            for e in errors:
+                flash(e)
+            return render_template("master/form.html", item=data, kinds=kinds,
+                                   title="Новая установка"), 400
         db = get_db()
         db.execute(
             "INSERT INTO installations (token, kind, model, serial, installed_on, interval_months,"
