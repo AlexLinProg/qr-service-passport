@@ -3,7 +3,7 @@ import hmac
 import secrets
 from datetime import date
 
-from flask import (Blueprint, current_app, flash, redirect, render_template,
+from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, session, url_for)
 
 from .dates import next_service, status
@@ -123,3 +123,21 @@ def new():
     item = {f: "" for f in FIELDS}
     item["installed_on"] = date.today().isoformat()
     return render_template("master/form.html", item=item, kinds=kinds, title="Новая установка")
+
+
+def get_item(item_id):
+    row = get_db().execute("SELECT * FROM installations WHERE id = ?", (item_id,)).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+@bp.get("/<int:item_id>")
+@login_required
+def item(item_id):
+    row = get_item(item_id)
+    brigade = current_app.config["BRIGADE"]
+    kind = brigade.get("kinds", {}).get(row["kind"], {"title": row["kind"]})
+    due = next_service(row["installed_on"], row["interval_months"])
+    return render_template("master/item.html", item=row, kind=kind, due=due,
+                           state=status(due, soon_days=brigade.get("soon_days", 30)))

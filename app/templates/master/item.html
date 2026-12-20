@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}№ {{ "%04d"|format(item.id) }} {{ item.model }}{% endblock %}
+{% block content %}
+<p class="muted">№ {{ "%04d"|format(item.id) }} · {{ kind.title }}</p>
+<h1>{{ item.model }}</h1>
+
+<div class="card status-{{ state }}">
+  <dl class="rows">
+    {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
+    <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
+    <div><dt>Раз в</dt><dd>{{ item.interval_months }} мес.</dd></div>
+    <div><dt>Следующее обслуживание</dt><dd class="due">{{ due }}</dd></div>
+  </dl>
+</div>
+
+<h2>Клиент</h2>
+<div class="card">
+  <dl class="rows">
+    <div><dt>Имя</dt><dd>{{ item.client_name or '-' }}</dd></div>
+    <div><dt>Телефон</dt><dd>{% if item.client_phone %}<a href="tel:{{ item.client_phone|tel }}">{{ item.client_phone }}</a>{% else %}-{% endif %}</dd></div>
+    <div><dt>Адрес</dt><dd>{{ item.address or '-' }}</dd></div>
+  </dl>
+  {% if item.note %}<p class="muted">{{ item.note }}</p>{% endif %}
+</div>
+
+<div class="buttons">
+  <a class="btn btn-light" href="{{ url_for('passport.show', token=item.token) }}" target="_blank">Паспорт глазами клиента</a>
+</div>
+{% endblock %}

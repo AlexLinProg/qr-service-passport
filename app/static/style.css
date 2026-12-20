@@ -100,3 +100,5 @@ h2 { font-size: 18px; margin: 24px 0 8px; }
 .status-overdue .due { color: #c4320a; font-weight: 600; }
 .status-soon { border-left: 4px solid #f79009; }
 .status-soon .due { color: #b54708; }
+a.item { display: block; color: inherit; text-decoration: none; }
+a.item:hover { border-color: var(--accent); }
