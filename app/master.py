@@ -141,3 +141,26 @@ def item(item_id):
     due = next_service(row["installed_on"], row["interval_months"])
     return render_template("master/item.html", item=row, kind=kind, due=due,
                            state=status(due, soon_days=brigade.get("soon_days", 30)))
+
+
+@bp.route("/<int:item_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(item_id):
+    row = get_item(item_id)
+    kinds = current_app.config["BRIGADE"].get("kinds", {})
+    title = f"Правка № {row['id']:04d}"
+    if request.method == "POST":
+        data, errors = read_form(request.form, kinds)
+        if errors:
+            for e in errors:
+                flash(e)
+            return render_template("master/form.html", item=data, kinds=kinds, title=title), 400
+        db = get_db()
+        db.execute(
+            "UPDATE installations SET " + ", ".join(f"{f} = ?" for f in FIELDS) + " WHERE id = ?",
+            (*(data[f] for f in FIELDS), item_id),
+        )
+        db.commit()
+        flash("Сохранено")
+        return redirect(url_for("master.item", item_id=item_id))
+    return render_template("master/form.html", item=row, kinds=kinds, title=title)

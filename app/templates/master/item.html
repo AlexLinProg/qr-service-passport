@@ -24,6 +24,7 @@
 </div>
 
 <div class="buttons">
+  <a class="btn btn-light" href="{{ url_for('master.edit', item_id=item.id) }}">Изменить</a>
   <a class="btn btn-light" href="{{ url_for('passport.show', token=item.token) }}" target="_blank">Паспорт глазами клиента</a>
 </div>
 {% endblock %}
