@@ -4,6 +4,12 @@ from pathlib import Path
 import click
 from flask import current_app, g
 
+# установка + дата последнего обслуживания одним запросом
+ITEMS_SQL = (
+    "SELECT i.*, (SELECT MAX(s.done_on) FROM services s WHERE s.installation_id = i.id)"
+    " AS last_service_on FROM installations i"
+)
+
 
 def get_db():
     if "db" not in g:

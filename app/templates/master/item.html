@@ -9,9 +9,30 @@
     {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
     <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
     <div><dt>Раз в</dt><dd>{{ item.interval_months }} мес.</dd></div>
+    <div><dt>Последнее обслуживание</dt><dd>{{ item.last_service_on or 'не было' }}</dd></div>
     <div><dt>Следующее обслуживание</dt><dd class="due">{{ due }}</dd></div>
   </dl>
 </div>
+
+<h2>Обслужил</h2>
+<form method="post" action="{{ url_for('master.add_service', item_id=item.id) }}" class="card form">
+  <label>Когда
+    <input type="date" name="done_on" value="{{ today }}" required>
+  </label>
+  <label>Что сделали
+    <input name="work" placeholder="чистка, заправка, замена картриджей...">
+  </label>
+  <button class="btn" type="submit">Записать</button>
+</form>
+
+{% if services %}
+<h2>История</h2>
+<div class="card">
+  <dl class="rows">
+    {% for s in services %}<div><dt>{{ s.done_on }}</dt><dd>{{ s.work or 'обслуживание' }}</dd></div>{% endfor %}
+  </dl>
+</div>
+{% endif %}
 
 <h2>Клиент</h2>
 <div class="card">

@@ -7,7 +7,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
                    request, session, url_for)
 
 from .dates import next_service, status
-from .db import get_db
+from .db import ITEMS_SQL, get_db
 
 bp = Blueprint("master", __name__, url_prefix="/master")
 
@@ -51,11 +51,12 @@ def index():
     kinds = brigade.get("kinds", {})
     soon_days = brigade.get("soon_days", 30)
     show = request.args.get("show", "due")
-    rows = get_db().execute("SELECT * FROM installations").fetchall()
+    rows = get_db().execute(ITEMS_SQL).fetchall()
     items = []
     for row in rows:
         item = dict(row)
-        item["due"] = next_service(row["installed_on"], row["interval_months"])
+        item["due"] = next_service(row["installed_on"], row["interval_months"],
+                                   row["last_service_on"])
         item["kind_title"] = kinds.get(row["kind"], {}).get("title", row["kind"])
         item["status"] = status(item["due"], soon_days=soon_days)
         items.append(item)
@@ -126,7 +127,7 @@ def new():
 
 
 def get_item(item_id):
-    row = get_db().execute("SELECT * FROM installations WHERE id = ?", (item_id,)).fetchone()
+    row = get_db().execute(ITEMS_SQL + " WHERE i.id = ?", (item_id,)).fetchone()
     if row is None:
         abort(404)
     return row
@@ -138,9 +139,33 @@ def item(item_id):
     row = get_item(item_id)
     brigade = current_app.config["BRIGADE"]
     kind = brigade.get("kinds", {}).get(row["kind"], {"title": row["kind"]})
-    due = next_service(row["installed_on"], row["interval_months"])
-    return render_template("master/item.html", item=row, kind=kind, due=due,
-                           state=status(due, soon_days=brigade.get("soon_days", 30)))
+    due = next_service(row["installed_on"], row["interval_months"], row["last_service_on"])
+    services = get_db().execute(
+        "SELECT * FROM services WHERE installation_id = ? ORDER BY done_on DESC, id DESC",
+        (item_id,),
+    ).fetchall()
+    return render_template("master/item.html", item=row, kind=kind, due=due, services=services,
+                           state=status(due, soon_days=brigade.get("soon_days", 30)),
+                           today=date.today().isoformat())
+
+
+@bp.post("/<int:item_id>/service")
+@login_required
+def add_service(item_id):
+    get_item(item_id)
+    try:
+        done_on = date.fromisoformat(request.form.get("done_on") or date.today().isoformat())
+    except ValueError:
+        flash("Неверная дата обслуживания")
+        return redirect(url_for("master.item", item_id=item_id))
+    db = get_db()
+    db.execute(
+        "INSERT INTO services (installation_id, done_on, work) VALUES (?, ?, ?)",
+        (item_id, done_on.isoformat(), request.form.get("work", "").strip()),
+    )
+    db.commit()
+    flash("Обслуживание записано")
+    return redirect(url_for("master.item", item_id=item_id))
 
 
 @bp.route("/<int:item_id>/edit", methods=["GET", "POST"])
