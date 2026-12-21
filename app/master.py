@@ -44,6 +44,9 @@ def logout():
     return redirect(url_for("master.login"))
 
 
+SEARCH_FIELDS = ("id", "model", "serial", "client_name", "client_phone", "address", "note")
+
+
 @bp.get("/")
 @login_required
 def index():
@@ -51,6 +54,7 @@ def index():
     kinds = brigade.get("kinds", {})
     soon_days = brigade.get("soon_days", 30)
     show = request.args.get("show", "due")
+    q = request.args.get("q", "").strip().lower()
     rows = get_db().execute(ITEMS_SQL).fetchall()
     items = []
     for row in rows:
@@ -66,10 +70,15 @@ def index():
         "soon": sum(i["status"] == "soon" for i in items),
         "all": len(items),
     }
-    if show == "due":
+    if q:
+        # ищем по всем полям сразу, LOWER в sqlite не дружит с кириллицей
+        show = "all"
+        items = [i for i in items
+                 if q in " ".join(str(i[f]) for f in SEARCH_FIELDS).lower()]
+    elif show == "due":
         items = [i for i in items if i["status"] != "ok"]
     return render_template("master/index.html", items=items, counts=counts,
-                           show=show, soon_days=soon_days)
+                           show=show, soon_days=soon_days, q=q)
 
 
 FIELDS = ("kind", "model", "serial", "installed_on", "interval_months",

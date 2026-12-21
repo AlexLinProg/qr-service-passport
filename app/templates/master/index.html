@@ -9,6 +9,10 @@
   <div class="stat"><b>{{ counts.all }}</b> всего</div>
 </div>
 
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Поиск: адрес, клиент, модель, номер">
+</form>
+
 <div class="tabs">
   <a href="{{ url_for('master.index', show='due') }}" class="{{ 'active' if show == 'due' }}">Пора обслужить</a>
   <a href="{{ url_for('master.index', show='all') }}" class="{{ 'active' if show == 'all' }}">Все</a>
