@@ -19,6 +19,9 @@
   <label>Дата установки
     <input type="date" name="installed_on" value="{{ item.installed_on }}" required>
   </label>
+  <label>Ссылка на инструкцию производителя (если есть)
+    <input type="url" name="manual_url" value="{{ item.manual_url }}" placeholder="https://...">
+  </label>
   <label>Обслуживание раз в, мес. (пусто - как у типа техники)
     <input type="number" name="interval_months" min="1" max="60" value="{{ item.interval_months }}">
   </label>

@@ -82,7 +82,7 @@ def index():
 
 
 FIELDS = ("kind", "model", "serial", "installed_on", "interval_months",
-          "client_name", "client_phone", "address", "note")
+          "client_name", "client_phone", "address", "note", "manual_url")
 
 
 def read_form(form, kinds):
@@ -98,6 +98,9 @@ def read_form(form, kinds):
             errors.append("Дата установки в будущем")
     except ValueError:
         errors.append("Неверная дата установки")
+    # только обычные ссылки, javascript: и прочее клиенту не покажем
+    if data["manual_url"] and not data["manual_url"].startswith(("http://", "https://")):
+        errors.append("Ссылка на инструкцию должна начинаться с http:// или https://")
     if not data["interval_months"]:
         data["interval_months"] = kinds.get(data["kind"], {}).get("interval_months", 12)
     try:
@@ -122,9 +125,8 @@ def new():
                                    title="Новая установка"), 400
         db = get_db()
         db.execute(
-            "INSERT INTO installations (token, kind, model, serial, installed_on, interval_months,"
-            " client_name, client_phone, address, note)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO installations (token, " + ", ".join(FIELDS) + ")"
+            " VALUES (?" + ", ?" * len(FIELDS) + ")",
             (secrets.token_urlsafe(9), *(data[f] for f in FIELDS)),
         )
         db.commit()

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS installations (
     client_phone TEXT NOT NULL DEFAULT '',
     address TEXT NOT NULL DEFAULT '',
     note TEXT NOT NULL DEFAULT '',
+    manual_url TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

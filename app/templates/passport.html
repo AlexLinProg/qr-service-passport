@@ -23,6 +23,12 @@
   </dl>
 </div>
 {% endif %}
+{% if item.manual_url %}
+<div class="buttons">
+  <a class="btn btn-light" href="{{ item.manual_url }}" target="_blank" rel="noopener">Инструкция производителя</a>
+</div>
+{% endif %}
+
 {% if kind.care %}
 <h2>Как ухаживать</h2>
 <div class="card">
