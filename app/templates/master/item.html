@@ -14,6 +14,15 @@
   </dl>
 </div>
 
+<div class="card qr-card">
+  <div class="qr">{{ qr|safe }}</div>
+  <div>
+    <p class="muted">Ссылка с наклейки:</p>
+    <p class="url">{{ url }}</p>
+    <a href="{{ url_for('master.qr_file', item_id=item.id) }}">Скачать QR (svg)</a>
+  </div>
+</div>
+
 <h2>Обслужил</h2>
 <form method="post" action="{{ url_for('master.add_service', item_id=item.id) }}" class="card form">
   <label>Когда

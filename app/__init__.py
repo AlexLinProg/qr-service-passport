@@ -14,6 +14,7 @@ def create_app(test_config=None):
         BRIGADE_CONFIG=os.environ.get("BRIGADE_CONFIG"),
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
         MASTER_PASSWORD=os.environ.get("MASTER_PASSWORD", ""),
+        PUBLIC_URL=os.environ.get("PUBLIC_URL", ""),
     )
     if test_config:
         app.config.update(test_config)

@@ -3,10 +3,11 @@ import hmac
 import secrets
 from datetime import date
 
-from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
-                   request, session, url_for)
+from flask import (Blueprint, Response, abort, current_app, flash, redirect,
+                   render_template, request, session, url_for)
 
 from .dates import next_service, status
+from .qr import passport_url, qr_svg
 from .db import ITEMS_SQL, get_db
 
 bp = Blueprint("master", __name__, url_prefix="/master")
@@ -157,7 +158,19 @@ def item(item_id):
     ).fetchall()
     return render_template("master/item.html", item=row, kind=kind, due=due, services=services,
                            state=status(due, soon_days=brigade.get("soon_days", 30)),
-                           today=date.today().isoformat())
+                           today=date.today().isoformat(),
+                           url=passport_url(row["token"]),
+                           qr=qr_svg(passport_url(row["token"]), brigade.get("color", "#000000")))
+
+
+@bp.get("/<int:item_id>/qr.svg")
+@login_required
+def qr_file(item_id):
+    row = get_item(item_id)
+    svg = qr_svg(passport_url(row["token"]))
+    svg = svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" ', 1)
+    return Response(svg, mimetype="image/svg+xml", headers={
+        "Content-Disposition": f'attachment; filename="passport-{row["id"]:04d}.svg"'})
 
 
 @bp.post("/<int:item_id>/service")
