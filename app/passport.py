@@ -16,4 +16,8 @@ def show(token):
     kinds = current_app.config["BRIGADE"].get("kinds", {})
     kind = kinds.get(item["kind"], {"title": item["kind"]})
     due = next_service(item["installed_on"], item["interval_months"], item["last_service_on"])
-    return render_template("passport.html", item=item, kind=kind, due=due)
+    services = get_db().execute(
+        "SELECT done_on, work FROM services WHERE installation_id = ? ORDER BY done_on DESC LIMIT 5",
+        (item["id"],),
+    ).fetchall()
+    return render_template("passport.html", item=item, kind=kind, due=due, services=services)
