@@ -35,3 +35,5 @@ body { margin: 0; font-family: Arial, sans-serif; }
   .toolbar { display: none; }
   .sheet { padding: 0; }
 }
+
+.toolbar input { width: 70px; }

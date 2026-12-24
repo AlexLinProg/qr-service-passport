@@ -219,9 +219,15 @@ def edit(item_id):
 @login_required
 def stickers():
     brigade = current_app.config["BRIGADE"]
-    rows = get_db().execute("SELECT id, token FROM installations ORDER BY id").fetchall()
+    # с какого по какой номер печатать, по умолчанию все
+    first = request.args.get("from", type=int) or 1
+    last = request.args.get("to", type=int) or 10**9
+    rows = get_db().execute(
+        "SELECT id, token FROM installations WHERE id BETWEEN ? AND ? ORDER BY id", (first, last)
+    ).fetchall()
     color = brigade.get("color", "#000000")
     items = [{"id": r["id"], "qr": qr_svg(passport_url(r["token"]), color)} for r in rows]
     sticker = {"width_mm": 50, "height_mm": 30, "title": "Сервисный паспорт", "hint": ""}
     sticker.update(brigade.get("sticker", {}))
-    return render_template("master/stickers.html", items=items, brigade=brigade, sticker=sticker)
+    return render_template("master/stickers.html", items=items, brigade=brigade, sticker=sticker,
+                           first=request.args.get("from", ""), last=request.args.get("to", ""))

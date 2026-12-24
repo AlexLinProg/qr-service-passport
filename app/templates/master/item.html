@@ -19,7 +19,8 @@
   <div>
     <p class="muted">Ссылка с наклейки:</p>
     <p class="url">{{ url }}</p>
-    <a href="{{ url_for('master.qr_file', item_id=item.id) }}">Скачать QR (svg)</a>
+    <a href="{{ url_for('master.qr_file', item_id=item.id) }}">Скачать QR (svg)</a> ·
+    <a href="{{ url_for('master.stickers', **{'from': item.id, 'to': item.id}) }}">Наклейка</a>
   </div>
 </div>
 

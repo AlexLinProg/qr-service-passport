@@ -13,6 +13,11 @@
 <body>
   <div class="toolbar">
     <a href="{{ url_for('master.index') }}">Назад</a>
+    <form method="get">
+      с № <input name="from" type="number" min="1" value="{{ first }}">
+      по № <input name="to" type="number" min="1" value="{{ last }}">
+      <button type="submit">Показать</button>
+    </form>
     <button onclick="window.print()">Печать</button>
     <span>{{ items|length }} шт.</span>
   </div>
