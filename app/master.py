@@ -213,3 +213,12 @@ def edit(item_id):
         flash("Сохранено")
         return redirect(url_for("master.item", item_id=item_id))
     return render_template("master/form.html", item=row, kinds=kinds, title=title)
+
+
+@bp.get("/stickers")
+@login_required
+def stickers():
+    brigade = current_app.config["BRIGADE"]
+    rows = get_db().execute("SELECT id, token FROM installations ORDER BY id").fetchall()
+    items = [{"id": r["id"], "qr": qr_svg(passport_url(r["token"]))} for r in rows]
+    return render_template("master/stickers.html", items=items, brigade=brigade)

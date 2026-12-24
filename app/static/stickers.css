@@ -1,0 +1,36 @@
+@page { size: A4; margin: 10mm; }
+
+body { margin: 0; font-family: Arial, sans-serif; }
+
+.toolbar { display: flex; gap: 16px; align-items: center; padding: 12px; border-bottom: 1px solid #ddd; }
+
+.sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm;
+  padding: 10mm;
+}
+
+.sticker {
+  width: 50mm;
+  height: 30mm;
+  border: 0.2mm dashed #bbb;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  padding: 2mm;
+  box-sizing: border-box;
+  break-inside: avoid;
+}
+
+.sticker-qr { width: 26mm; height: 26mm; flex: none; }
+.sticker-qr svg { width: 100%; height: 100%; display: block; }
+
+.sticker-text { display: flex; flex-direction: column; font-size: 7pt; line-height: 1.25; overflow: hidden; }
+.sticker-text b { font-size: 8pt; }
+.sticker-text .num { font-size: 9pt; font-weight: bold; }
+
+@media print {
+  .toolbar { display: none; }
+  .sheet { padding: 0; }
+}

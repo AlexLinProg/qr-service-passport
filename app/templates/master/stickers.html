@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Наклейки</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stickers.css') }}">
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{{ url_for('master.index') }}">Назад</a>
+    <button onclick="window.print()">Печать</button>
+    <span>{{ items|length }} шт.</span>
+  </div>
+
+  <div class="sheet">
+    {% for item in items %}
+    <div class="sticker">
+      <div class="sticker-qr">{{ item.qr|safe }}</div>
+      <div class="sticker-text">
+        <b>{{ brigade.name }}</b>
+        <span>Сервисный паспорт</span>
+        <span class="num">№ {{ "%04d"|format(item.id) }}</span>
+        <span>{{ brigade.phone }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>
