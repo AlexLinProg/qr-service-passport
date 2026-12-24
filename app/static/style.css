@@ -115,3 +115,5 @@ a.item:hover { border-color: var(--accent); }
 .qr { width: 120px; flex: none; }
 .qr svg { width: 100%; height: auto; display: block; }
 .url { word-break: break-all; font-size: 14px; }
+
+.hp { position: absolute; left: -9999px; }

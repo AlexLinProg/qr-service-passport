@@ -47,6 +47,21 @@
 </div>
 {% endif %}
 
+<h2 id="request">Вызвать мастера</h2>
+<form method="post" action="{{ url_for('passport.make_request', token=item.token) }}" class="card form">
+  <label>Как к вам обращаться
+    <input name="name" maxlength="100">
+  </label>
+  <label>Телефон или ник в мессенджере
+    <input name="contact" maxlength="100" required>
+  </label>
+  <label>Что случилось
+    <textarea name="message" rows="3" maxlength="1000" placeholder="например, пора на чистку или капает с блока"></textarea>
+  </label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off">
+  <button class="btn" type="submit">Отправить заявку</button>
+</form>
+
 <h2>Ваш мастер</h2>
 <div class="card">
   <p><b>{{ brigade.master }}</b>, {{ brigade.name }}</p>
