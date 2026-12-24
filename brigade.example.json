@@ -6,6 +6,12 @@
   "city": "Город N",
   "color": "#1f6feb",
   "soon_days": 30,
+  "sticker": {
+    "width_mm": 50,
+    "height_mm": 30,
+    "title": "Сервисный паспорт",
+    "hint": "Наведите камеру"
+  },
   "kinds": {
     "ac": {
       "title": "Кондиционер",

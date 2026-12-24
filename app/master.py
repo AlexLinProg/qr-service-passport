@@ -220,5 +220,8 @@ def edit(item_id):
 def stickers():
     brigade = current_app.config["BRIGADE"]
     rows = get_db().execute("SELECT id, token FROM installations ORDER BY id").fetchall()
-    items = [{"id": r["id"], "qr": qr_svg(passport_url(r["token"]))} for r in rows]
-    return render_template("master/stickers.html", items=items, brigade=brigade)
+    color = brigade.get("color", "#000000")
+    items = [{"id": r["id"], "qr": qr_svg(passport_url(r["token"]), color)} for r in rows]
+    sticker = {"width_mm": 50, "height_mm": 30, "title": "Сервисный паспорт", "hint": ""}
+    sticker.update(brigade.get("sticker", {}))
+    return render_template("master/stickers.html", items=items, brigade=brigade, sticker=sticker)

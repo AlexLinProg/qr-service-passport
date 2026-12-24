@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <title>Наклейки</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='stickers.css') }}">
+  <style>
+    .sticker { width: {{ sticker.width_mm }}mm; height: {{ sticker.height_mm }}mm; border-color: {{ brigade.color or '#bbb' }}; }
+    .sticker-qr { width: {{ sticker.height_mm - 4 }}mm; height: {{ sticker.height_mm - 4 }}mm; }
+    .sticker-text b { color: {{ brigade.color or '#000' }}; }
+  </style>
 </head>
 <body>
   <div class="toolbar">
@@ -18,9 +23,10 @@
       <div class="sticker-qr">{{ item.qr|safe }}</div>
       <div class="sticker-text">
         <b>{{ brigade.name }}</b>
-        <span>Сервисный паспорт</span>
+        <span>{{ sticker.title }}</span>
         <span class="num">№ {{ "%04d"|format(item.id) }}</span>
         <span>{{ brigade.phone }}</span>
+        {% if sticker.hint %}<span class="hint">{{ sticker.hint }}</span>{% endif %}
       </div>
     </div>
     {% endfor %}
