@@ -16,6 +16,7 @@
   </p>
   {% if not r.closed %}
   <form method="post" action="{{ url_for('master.close_request', request_id=r.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="btn btn-light">Связался, закрыть</button>
   </form>
   {% endif %}

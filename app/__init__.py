@@ -3,7 +3,7 @@ import re
 
 from flask import Flask, render_template
 
-from . import db, master, passport
+from . import db, master, passport, security
 from .brigade import load_brigade
 
 
@@ -31,12 +31,17 @@ def create_app(test_config=None):
         return re.sub(r"[\s()\-]", "", phone or "")
 
     db.init_app(app)
+    security.init_app(app)
     app.register_blueprint(passport.bp)
     app.register_blueprint(master.bp)
 
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.errorhandler(400)
+    def bad_request(_e):
+        return render_template("bad_request.html"), 400
 
     @app.errorhandler(404)
     def not_found(_e):

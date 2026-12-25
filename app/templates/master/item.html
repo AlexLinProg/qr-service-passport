@@ -26,6 +26,7 @@
 
 <h2>Обслужил</h2>
 <form method="post" action="{{ url_for('master.add_service', item_id=item.id) }}" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Когда
     <input type="date" name="done_on" value="{{ today }}" required>
   </label>

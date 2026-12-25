@@ -49,6 +49,7 @@
 
 <h2 id="request">Вызвать мастера</h2>
 <form method="post" action="{{ url_for('passport.make_request', token=item.token) }}" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Как к вам обращаться
     <input name="name" maxlength="100">
   </label>
