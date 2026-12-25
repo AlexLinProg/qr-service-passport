@@ -231,3 +231,31 @@ def stickers():
     sticker.update(brigade.get("sticker", {}))
     return render_template("master/stickers.html", items=items, brigade=brigade, sticker=sticker,
                            first=request.args.get("from", ""), last=request.args.get("to", ""))
+
+
+@bp.app_context_processor
+def open_requests():
+    if not session.get("master"):
+        return {}
+    n = get_db().execute("SELECT COUNT(*) FROM requests WHERE closed = 0").fetchone()[0]
+    return {"open_requests": n}
+
+
+@bp.get("/requests")
+@login_required
+def requests_list():
+    rows = get_db().execute(
+        "SELECT r.*, i.model, i.address, i.client_name FROM requests r"
+        " JOIN installations i ON i.id = r.installation_id"
+        " ORDER BY r.closed, r.created_at DESC LIMIT 200"
+    ).fetchall()
+    return render_template("master/requests.html", rows=rows)
+
+
+@bp.post("/requests/<int:request_id>/close")
+@login_required
+def close_request(request_id):
+    db = get_db()
+    db.execute("UPDATE requests SET closed = 1 WHERE id = ?", (request_id,))
+    db.commit()
+    return redirect(url_for("master.requests_list"))

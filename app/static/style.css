@@ -117,3 +117,5 @@ a.item:hover { border-color: var(--accent); }
 .url { word-break: break-all; font-size: 14px; }
 
 .hp { position: absolute; left: -9999px; }
+
+.badge { background: #f04438; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 13px; }
