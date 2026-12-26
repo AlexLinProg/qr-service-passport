@@ -1,6 +1,7 @@
 import functools
 import hmac
 import secrets
+import time
 from datetime import date
 
 from flask import (Blueprint, Response, abort, current_app, flash, redirect,
@@ -22,12 +23,31 @@ def login_required(view):
     return wrapped
 
 
+# неудачные входы по ip: [сколько, когда первый]. В памяти процесса, для одной бригады хватает
+FAILED = {}
+MAX_TRIES = 5
+LOCK_SECONDS = 600
+
+
+def locked(ip):
+    count, since = FAILED.get(ip, (0, 0))
+    if time.monotonic() - since > LOCK_SECONDS:
+        FAILED.pop(ip, None)
+        return False
+    return count >= MAX_TRIES
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     password = current_app.config.get("MASTER_PASSWORD")
     if request.method == "POST":
+        ip = request.remote_addr or "?"
+        if locked(ip):
+            flash("Слишком много попыток, подождите 10 минут")
+            return render_template("master/login.html", configured=bool(password)), 429
         given = request.form.get("password", "")
         if password and hmac.compare_digest(given.encode(), password.encode()):
+            FAILED.pop(ip, None)
             session.clear()
             session["master"] = True
             next_url = request.args.get("next", "")
@@ -35,6 +55,7 @@ def login():
             if not next_url.startswith("/") or next_url.startswith("//"):
                 next_url = url_for("master.index")
             return redirect(next_url)
+        FAILED.setdefault(ip, [0, time.monotonic()])[0] += 1
         flash("Неверный пароль")
     return render_template("master/login.html", configured=bool(password))
 
