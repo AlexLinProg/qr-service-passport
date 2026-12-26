@@ -6,6 +6,8 @@ from .db import ITEMS_SQL, get_db
 
 bp = Blueprint("passport", __name__)
 
+MAX_OPEN_REQUESTS = 3
+
 
 def find(token):
     item = get_db().execute(ITEMS_SQL + " WHERE i.token = ?", (token,)).fetchone()
@@ -38,6 +40,13 @@ def make_request(token):
         flash("Оставьте телефон или ник, чтобы мастер мог ответить")
         return redirect(url_for("passport.show", token=token) + "#request")
     db = get_db()
+    # чтобы с одной наклейки не заспамили заявками
+    open_count = db.execute(
+        "SELECT COUNT(*) FROM requests WHERE installation_id = ? AND closed = 0", (item["id"],)
+    ).fetchone()[0]
+    if open_count >= MAX_OPEN_REQUESTS:
+        flash("Заявка уже есть, мастер скоро свяжется")
+        return redirect(url_for("passport.show", token=token))
     db.execute(
         "INSERT INTO requests (installation_id, name, contact, message) VALUES (?, ?, ?, ?)",
         (item["id"], request.form.get("name", "").strip()[:100], contact,
