@@ -5,6 +5,7 @@ from flask import Flask, render_template
 
 from . import db, master, passport, security
 from .brigade import load_brigade
+from .dates import parse
 
 
 def create_app(test_config=None):
@@ -25,6 +26,12 @@ def create_app(test_config=None):
     @app.context_processor
     def inject_brigade():
         return {"brigade": app.config["BRIGADE"]}
+
+    @app.template_filter("ru_date")
+    def ru_date_filter(value):
+        # 2026-05-01 -> 01.05.2026, так привычнее и мастеру, и клиенту
+        d = parse(value[:10] if isinstance(value, str) else value)
+        return d.strftime("%d.%m.%Y") if d else ""
 
     @app.template_filter("tel")
     def tel_filter(phone):

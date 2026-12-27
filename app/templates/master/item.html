@@ -13,10 +13,10 @@
 <div class="card status-{{ state }}">
   <dl class="rows">
     {% if item.serial %}<div><dt>Серийный номер</dt><dd>{{ item.serial }}</dd></div>{% endif %}
-    <div><dt>Установлен</dt><dd>{{ item.installed_on }}</dd></div>
+    <div><dt>Установлен</dt><dd>{{ item.installed_on|ru_date }}</dd></div>
     <div><dt>Раз в</dt><dd>{{ item.interval_months }} мес.</dd></div>
-    <div><dt>Последнее обслуживание</dt><dd>{{ item.last_service_on or 'не было' }}</dd></div>
-    <div><dt>Следующее обслуживание</dt><dd class="due">{{ due }}</dd></div>
+    <div><dt>Последнее обслуживание</dt><dd>{{ item.last_service_on|ru_date or 'не было' }}</dd></div>
+    <div><dt>Следующее обслуживание</dt><dd class="due">{{ due|ru_date }}</dd></div>
   </dl>
 </div>
 
@@ -46,7 +46,7 @@
 <h2>История</h2>
 <div class="card">
   <dl class="rows">
-    {% for s in services %}<div><dt>{{ s.done_on }}</dt><dd>{{ s.work or 'обслуживание' }}</dd></div>{% endfor %}
+    {% for s in services %}<div><dt>{{ s.done_on|ru_date }}</dt><dd>{{ s.work or 'обслуживание' }}</dd></div>{% endfor %}
   </dl>
 </div>
 {% endif %}

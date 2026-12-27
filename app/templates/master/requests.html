@@ -7,7 +7,7 @@
 <div class="card {{ 'muted' if r.closed }}">
   <div class="item-head">
     <b>{{ r.contact }}{% if r.name %}, {{ r.name }}{% endif %}</b>
-    <span class="muted">{{ r.created_at[:16] }}</span>
+    <span class="muted">{{ r.created_at|ru_date }} {{ r.created_at[11:16] }}</span>
   </div>
   {% if r.message %}<p>{{ r.message }}</p>{% endif %}
   <p class="muted">
