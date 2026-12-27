@@ -119,3 +119,4 @@ a.item:hover { border-color: var(--accent); }
 .hp { position: absolute; left: -9999px; }
 
 .badge { background: #f04438; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 13px; }
+.tabs .right { margin-left: auto; color: var(--accent); }

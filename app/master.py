@@ -1,4 +1,6 @@
+import csv
 import functools
+import io
 import hmac
 import secrets
 import time
@@ -69,17 +71,12 @@ def logout():
 SEARCH_FIELDS = ("id", "model", "serial", "client_name", "client_phone", "address", "note")
 
 
-@bp.get("/")
-@login_required
-def index():
+def all_items():
     brigade = current_app.config["BRIGADE"]
     kinds = brigade.get("kinds", {})
     soon_days = brigade.get("soon_days", 30)
-    show = request.args.get("show", "due")
-    q = request.args.get("q", "").strip().lower()
-    rows = get_db().execute(ITEMS_SQL).fetchall()
     items = []
-    for row in rows:
+    for row in get_db().execute(ITEMS_SQL).fetchall():
         item = dict(row)
         item["due"] = next_service(row["installed_on"], row["interval_months"],
                                    row["last_service_on"])
@@ -87,6 +84,16 @@ def index():
         item["status"] = status(item["due"], soon_days=soon_days)
         items.append(item)
     items.sort(key=lambda i: i["due"])
+    return items
+
+
+@bp.get("/")
+@login_required
+def index():
+    soon_days = current_app.config["BRIGADE"].get("soon_days", 30)
+    show = request.args.get("show", "due")
+    q = request.args.get("q", "").strip().lower()
+    items = all_items()
     counts = {
         "overdue": sum(i["status"] == "overdue" for i in items),
         "soon": sum(i["status"] == "soon" for i in items),
@@ -280,3 +287,22 @@ def close_request(request_id):
     db.execute("UPDATE requests SET closed = 1 WHERE id = ?", (request_id,))
     db.commit()
     return redirect(url_for("master.requests_list"))
+
+
+@bp.get("/export.csv")
+@login_required
+def export_csv():
+    # кого обзвонить: просроченные и те, кому скоро. Разделитель ; чтобы Excel открыл сразу
+    out = io.StringIO()
+    writer = csv.writer(out, delimiter=";")
+    writer.writerow(["Номер", "Срок", "Статус", "Клиент", "Телефон", "Адрес", "Техника", "Модель",
+                     "Последнее обслуживание"])
+    names = {"overdue": "просрочено", "soon": "скоро"}
+    for i in all_items():
+        if i["status"] == "ok":
+            continue
+        writer.writerow([f"{i['id']:04d}", i["due"].isoformat(), names[i["status"]], i["client_name"],
+                         i["client_phone"], i["address"], i["kind_title"], i["model"],
+                         i["last_service_on"] or ""])
+    return Response("\ufeff" + out.getvalue(), mimetype="text/csv", headers={
+        "Content-Disposition": f'attachment; filename="obzvon-{date.today().isoformat()}.csv"'})

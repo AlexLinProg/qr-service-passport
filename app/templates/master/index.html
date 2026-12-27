@@ -16,6 +16,7 @@
 <div class="tabs">
   <a href="{{ url_for('master.index', show='due') }}" class="{{ 'active' if show == 'due' }}">Пора обслужить</a>
   <a href="{{ url_for('master.index', show='all') }}" class="{{ 'active' if show == 'all' }}">Все</a>
+  <a class="right" href="{{ url_for('master.export_csv') }}">CSV для обзвона</a>
 </div>
 
 {% for item in items %}
