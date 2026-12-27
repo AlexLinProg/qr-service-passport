@@ -1,5 +1,11 @@
 {% extends "base.html" %}
-{% block title %}№ {{ "%04d"|format(item.id) }} {{ item.model }}{% endblock %}
+{% block title %}№ {{ "%04d"|format(item.id) }} {{ item.model }}
+<form method="post" action="{{ url_for('master.delete', item_id=item.id) }}" class="danger"
+      onsubmit="return confirm('Удалить установку и всю её историю?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="link">Удалить установку</button>
+</form>
+{% endblock %}
 {% block content %}
 <p class="muted">№ {{ "%04d"|format(item.id) }} · {{ kind.title }}</p>
 <h1>{{ item.model }}</h1>

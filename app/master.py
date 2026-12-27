@@ -306,3 +306,14 @@ def export_csv():
                          i["last_service_on"] or ""])
     return Response("\ufeff" + out.getvalue(), mimetype="text/csv", headers={
         "Content-Disposition": f'attachment; filename="obzvon-{date.today().isoformat()}.csv"'})
+
+
+@bp.post("/<int:item_id>/delete")
+@login_required
+def delete(item_id):
+    row = get_item(item_id)
+    db = get_db()
+    db.execute("DELETE FROM installations WHERE id = ?", (item_id,))
+    db.commit()
+    flash(f"Установка № {row['id']:04d} удалена, её наклейка больше не откроется")
+    return redirect(url_for("master.index", show="all"))
