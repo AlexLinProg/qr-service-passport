@@ -9,7 +9,7 @@ from datetime import date
 from flask import (Blueprint, Response, abort, current_app, flash, redirect,
                    render_template, request, session, url_for)
 
-from .dates import next_service, status
+from .dates import days_left_text, next_service, status
 from .qr import passport_url, qr_svg
 from .db import ITEMS_SQL, get_db
 
@@ -82,6 +82,7 @@ def all_items():
                                    row["last_service_on"])
         item["kind_title"] = kinds.get(row["kind"], {}).get("title", row["kind"])
         item["status"] = status(item["due"], soon_days=soon_days)
+        item["left"] = days_left_text(item["due"])
         items.append(item)
     items.sort(key=lambda i: i["due"])
     return items

@@ -23,7 +23,7 @@
 <a class="card item status-{{ item.status }}" href="{{ url_for('master.item', item_id=item.id) }}">
   <div class="item-head">
     <b>№ {{ "%04d"|format(item.id) }} · {{ item.model }}</b>
-    <span class="due">{{ item.due|ru_date }}</span>
+    <span class="due">{{ item.due|ru_date }} <small>{{ item.left }}</small></span>
   </div>
   <div class="muted">
     {{ item.kind_title }}{% if item.address %} · {{ item.address }}{% endif %}

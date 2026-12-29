@@ -24,6 +24,15 @@ def next_service(installed_on, interval_months, last_service_on=None):
     return add_months(start, interval_months)
 
 
+def days_left_text(due, today=None):
+    left = (due - (today or date.today())).days
+    if left < 0:
+        return f"просрочено на {-left} дн."
+    if left == 0:
+        return "сегодня"
+    return f"через {left} дн."
+
+
 def status(due, today=None, soon_days=30):
     today = today or date.today()
     left = (due - today).days

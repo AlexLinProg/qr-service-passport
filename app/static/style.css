@@ -123,3 +123,4 @@ a.item:hover { border-color: var(--accent); }
 
 .danger { margin-top: 32px; }
 .danger .link { color: #c4320a; }
+.due small { display: block; font-weight: normal; font-size: 12px; text-align: right; }
