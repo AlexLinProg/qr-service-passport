@@ -37,5 +37,8 @@ def init_db_command():
 
 
 def init_app(app):
+    from .demo import demo_command
+
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(demo_command)
