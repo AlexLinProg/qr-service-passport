@@ -24,6 +24,8 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)
+    if app.config["SECRET_KEY"] in ("dev", "change_me_to_long_random_string") and not app.config.get("TESTING"):
+        app.logger.warning("SECRET_KEY не поменян, вход мастера можно подделать. Впишите свой в .env")
 
     app.config["BRIGADE"] = load_brigade(app.config["BRIGADE_CONFIG"])
 
