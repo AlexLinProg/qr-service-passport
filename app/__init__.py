@@ -1,6 +1,8 @@
 import os
 import re
+from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import Flask, render_template
 
 from . import db, master, passport, security
@@ -9,6 +11,8 @@ from .dates import parse
 
 
 def create_app(test_config=None):
+    # flask run сам читает .env, а gunicorn нет, поэтому гружу явно
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
         DATABASE=os.path.join(app.instance_path, "passport.db"),
